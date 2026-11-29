@@ -1,10 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using Backend.Fx.Exceptions;
 using Backend.Fx.Execution;
+using Backend.Fx.Execution.Features;
 using Backend.Fx.Execution.SimpleInjector;
 using Backend.Fx.Logging;
 using Backend.Fx.Mediator.Feature;
@@ -30,14 +33,15 @@ public class TheMediatorFeature : IAsyncLifetime
     {
         _application = new BackendFxApplication(
             new SimpleInjectorCompositionRoot(),
-            _exceptionLogger,
-            GetType().Assembly
+            _exceptionLogger
         );
 
         _application.CompositionRoot.Register(ServiceDescriptor.Singleton(_authorizedRequestSpy));
         _application.CompositionRoot.Register(ServiceDescriptor.Singleton(_testRequestSpy));
         _application.CompositionRoot.Register(ServiceDescriptor.Singleton(_testNotificationSpy));
         _application.CompositionRoot.Register(ServiceDescriptor.Singleton(_initializedRequestSpy));
+
+        _application.EnableFeature(new TestAssemblyFeature());
 
         _application.EnableFeature(
             new MediatorFeature(opt =>
@@ -370,5 +374,12 @@ public class TheMediatorFeature : IAsyncLifetime
     public async ValueTask DisposeAsync()
     {
         await _application.DisposeAsync();
+    }
+
+    public class TestAssemblyFeature : IFeature
+    {
+        public void Enable(IBackendFxApplication application) { }
+
+        public IEnumerable<Assembly> Assemblies => [GetType().Assembly];
     }
 }
