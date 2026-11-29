@@ -1,4 +1,3 @@
-using System.Threading;
 using System.Threading.Tasks;
 using Backend.Fx.Execution;
 using Backend.Fx.Execution.SimpleInjector;
@@ -23,9 +22,10 @@ public class TheMediatorFeatureWithoutOutbox : IAsyncLifetime
     {
         _application = new BackendFxApplication(
             new SimpleInjectorCompositionRoot(),
-            A.Fake<IExceptionLogger>(),
-            GetType().Assembly
+            A.Fake<IExceptionLogger>()
         );
+
+        _application.EnableFeature(new TheMediatorFeature.TestAssemblyFeature());
 
         _application.CompositionRoot.Register(ServiceDescriptor.Singleton(_authorizedRequestSpy));
         _application.CompositionRoot.Register(ServiceDescriptor.Singleton(_testRequestSpy));
